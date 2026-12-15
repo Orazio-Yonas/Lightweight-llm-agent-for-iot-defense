@@ -82,9 +82,13 @@ def _validate_decision(decision: ContainmentDecision) -> ContainmentDecision:
     if not isinstance(decision, ContainmentDecision):
         raise TypeError("decide must return a ContainmentDecision")
     decision = ContainmentDecision.model_validate(dict(decision), strict=True)
-    if decision.action in ("DROP_IP", "RATE_LIMIT_IP") and not (decision.target_ip or "").strip():
-        raise ValueError(f"{decision.action} requires a non-empty target_ip")
+    validate_enforcement_target(decision.action, decision.target_ip)
     return decision
+
+
+def validate_enforcement_target(action: str, target_ip: str | None) -> None:
+    if action in ("DROP_IP", "RATE_LIMIT_IP") and not (target_ip or "").strip():
+        raise ValueError(f"{action} requires a non-empty target_ip")
 
 
 def _requires_enforcement(decision: ContainmentDecision) -> bool:
